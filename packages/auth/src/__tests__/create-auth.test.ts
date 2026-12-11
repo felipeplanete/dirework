@@ -295,12 +295,10 @@ describe("createAuth: owner Twitch tokens are never stored", () => {
 });
 
 describe("createAuth: Twitch provider", () => {
-  it("requests only the openid scope (no user:read:email)", async () => {
+  it("requests the Twitch scopes required for sign-in)", async () => {
     const res = await post("/sign-in/social", { provider: "twitch", disableRedirect: true });
     const { url } = (await res.json()) as { url: string };
-    // Without user:read:email Twitch withholds the email claim that better-auth
-    // lists in every authorize URL, so the privacy policy's wording holds.
-    expect(new URL(url).searchParams.get("scope")).toBe("openid");
+    expect(new URL(url).searchParams.get("scope")).toBe("openid user:read:email");
   });
 
   it("asks only for the id_token claims it maps (plus better-auth's forced email pair)", async () => {
